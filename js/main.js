@@ -1,278 +1,211 @@
-/**
- * main.js
- * Application entry point.
- * Imports all modules and wires together the full app.
- */
+// main.js
+// entry point - this is where everything gets connected
 
-import { fetchAllCountries, searchCountriesByName, filterByRegion } from './countriesApi.js';
-import { fetchMealsByArea, fetchMealById, countryToMealArea } from './mealsApi.js';
-import { renderCountryCards, renderCountryDetail } from './countryRenderer.js';
-import { renderMealCards, renderMealDetail } from './mealRenderer.js';
+import { getAllCountries, searchByName, filterCountriesByRegion } from './countriesApi.js';
+import { getMealsByArea, getMealDetails, getAreaForCountry } from './mealsApi.js';
+import { showCountryCards, fillCountryPopup } from './countryRenderer.js';
+import { showMealCards, fillRecipePopup } from './mealRenderer.js';
 import {
-  showLoading,
-  hideLoading,
-  setStatus,
-  showMealsLoading,
-  hideMealsLoading,
-  setMealsEmpty,
-  openCountryModal,
-  closeCountryModal,
-  openMealModal,
-  closeMealModal,
-  trapFocus,
-  setFooterYear,
+  showSpinner, hideSpinner, setStatusText,
+  showFoodSpinner, hideFoodSpinner, showFoodEmpty,
+  openCountryPopup, closeCountryPopup,
+  openMealPopup, closeMealPopup,
+  trapTabKey, setFooterYear,
 } from './uiHelpers.js';
-import { getState, setState } from './state.js';
+import { updateState, readState } from './state.js';
 
-/* ─────────────────────────────────────────
-   INITIALISATION
-───────────────────────────────────────── */
-
-/**
- * Bootstrap the application on page load.
- */
+// kick things off when the page loads
 async function init() {
   setFooterYear();
-  bindEventListeners();
-  await loadAllCountries();
+  setupListeners();
+  await loadCountries();
 }
 
-/* ─────────────────────────────────────────
-   DATA LOADING
-───────────────────────────────────────── */
+// ---- data loading ----
 
-/**
- * Fetch all countries from the API, store in state, and render cards.
- */
-async function loadAllCountries() {
-  showLoading();
-  setStatus('');
-
+async function loadCountries() {
+  showSpinner();
+  setStatusText('');
   try {
-    const countries = await fetchAllCountries();
-    setState({ allCountries: countries, displayedCountries: countries });
+    const countries = await getAllCountries();
+    updateState({ allCountries: countries, visibleCountries: countries });
 
-    // Update the stat counter in the hero
-    const statEl = document.getElementById('stat-countries');
-    if (statEl) statEl.textContent = countries.length;
+    // update the big number in the hero
+    const counter = document.getElementById('stat-countries');
+    if (counter) counter.textContent = countries.length;
 
-    renderCountryCards(countries, handleCountryClick);
-    setStatus(`${countries.length} countries loaded — search or filter to explore.`);
+    showCountryCards(countries, handleCardClick);
+    setStatusText(`${countries.length} countries loaded — search or filter to explore.`);
   } catch (err) {
-    setStatus('⚠️ Could not load countries. Check your connection and refresh.');
-    console.error('Error loading countries:', err);
+    setStatusText('⚠️ Could not load countries. Check your connection and try refreshing.');
+    console.error(err);
   } finally {
-    hideLoading();
+    hideSpinner();
   }
 }
 
-/**
- * Apply the current search query and region filter, then re-render.
- */
-async function applyFilters() {
-  const { query, region, allCountries } = getState();
-  showLoading();
+async function runFilters() {
+  const { searchQuery, activeRegion, allCountries } = readState();
+  showSpinner();
 
   try {
     let results;
 
-    if (query.trim().length > 0) {
-      // Search via API for accurate results
-      results = await searchCountriesByName(query.trim());
-      // Also apply region filter to search results if one is active
-      if (region) {
-        results = filterByRegion(results, region);
-      }
+    if (searchQuery.trim()) {
+      // search via API when there's a query
+      results = await searchByName(searchQuery.trim());
+      if (activeRegion) results = filterCountriesByRegion(results, activeRegion);
     } else {
-      // No query — filter the cached full list locally
-      results = filterByRegion(allCountries, region);
+      // otherwise just filter the cached list locally
+      results = filterCountriesByRegion(allCountries, activeRegion);
     }
 
-    setState({ displayedCountries: results });
-    renderCountryCards(results, handleCountryClick);
+    updateState({ visibleCountries: results });
+    showCountryCards(results, handleCardClick);
 
     const count = results.length;
-    const queryNote = query ? ` matching "${query}"` : '';
-    const regionNote = region ? ` in ${region}` : '';
-
-    setStatus(
+    const qNote = searchQuery ? ` matching "${searchQuery}"` : '';
+    const rNote = activeRegion ? ` in ${activeRegion}` : '';
+    setStatusText(
       count > 0
-        ? `${count} ${count === 1 ? 'country' : 'countries'} found${queryNote}${regionNote}.`
-        : `No countries found${queryNote}${regionNote}.`
+        ? `${count} ${count === 1 ? 'country' : 'countries'} found${qNote}${rNote}.`
+        : `Nothing found${qNote}${rNote}.`
     );
   } catch (err) {
-    setStatus('⚠️ Search failed. Please try again.');
-    console.error('Filter error:', err);
+    setStatusText('⚠️ Search failed — please try again.');
+    console.error(err);
   } finally {
-    hideLoading();
+    hideSpinner();
   }
 }
 
-/* ─────────────────────────────────────────
-   EVENT LISTENERS
-───────────────────────────────────────── */
+// ---- event setup ----
 
-/**
- * Bind all DOM event listeners for the app.
- */
-function bindEventListeners() {
-  const searchInput   = document.getElementById('country-search');
-  const searchBtn     = document.getElementById('search-btn');
-  const modalClose    = document.getElementById('modal-close');
-  const modalOverlay  = document.getElementById('modal-overlay');
-  const mealClose     = document.getElementById('meal-modal-close');
-  const mealOverlay   = document.getElementById('meal-modal-overlay');
-  const countryModal  = document.getElementById('country-modal');
-  const mealModal     = document.getElementById('meal-modal');
+function setupListeners() {
+  const searchInput = document.getElementById('country-search');
+  const searchBtn   = document.getElementById('search-btn');
 
-  // Search button click
-  if (searchBtn) {
-    searchBtn.addEventListener('click', handleSearch);
-  }
+  const countryPopup   = document.getElementById('country-popup');
+  const countryClosBtn = document.getElementById('close-country-popup');
+  const countryBg      = document.getElementById('country-popup-bg');
 
-  // Search input — Enter key and live debounced input
-  if (searchInput) {
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleSearch();
-    });
-    searchInput.addEventListener('input', debounce(() => {
-      setState({ query: searchInput.value });
-      applyFilters();
-    }, 420));
-  }
+  const mealPopup    = document.getElementById('meal-popup');
+  const mealCloseBtn = document.getElementById('close-meal-popup');
+  const mealBg       = document.getElementById('meal-popup-bg');
 
-  // Region pill buttons
-  const pills = document.querySelectorAll('.pill[data-region]');
-  pills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      pills.forEach((p) => p.classList.remove('active'));
-      pill.classList.add('active');
-      setState({ region: pill.dataset.region });
-      applyFilters();
+  // search
+  searchBtn?.addEventListener('click', triggerSearch);
+  searchInput?.addEventListener('keydown', e => { if (e.key === 'Enter') triggerSearch(); });
+  searchInput?.addEventListener('input', debounce(() => {
+    updateState({ searchQuery: searchInput.value });
+    runFilters();
+  }, 420));
+
+  // region pills
+  document.querySelectorAll('.filter-btn[data-region]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateState({ activeRegion: btn.dataset.region });
+      runFilters();
     });
   });
 
-  // Country modal close
-  if (modalClose)   modalClose.addEventListener('click', closeCountryModal);
-  if (modalOverlay) modalOverlay.addEventListener('click', closeCountryModal);
+  // country popup close
+  countryClosBtn?.addEventListener('click', closeCountryPopup);
+  countryBg?.addEventListener('click', closeCountryPopup);
 
-  // Meal modal close
-  if (mealClose)   mealClose.addEventListener('click', closeMealModal);
-  if (mealOverlay) mealOverlay.addEventListener('click', closeMealModal);
+  // meal popup close
+  mealCloseBtn?.addEventListener('click', closeMealPopup);
+  mealBg?.addEventListener('click', closeMealPopup);
 
-  // Global keyboard handler: Escape closes active modal, Tab trapped inside
-  document.addEventListener('keydown', (e) => {
+  // escape key + tab trap
+  document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (mealModal && !mealModal.hidden) {
-        closeMealModal();
-      } else if (countryModal && !countryModal.hidden) {
-        closeCountryModal();
+      if (mealPopup && !mealPopup.hidden) {
+        closeMealPopup();
+      } else if (countryPopup && !countryPopup.hidden) {
+        closeCountryPopup();
       }
     }
-    // Trap focus inside whichever modal is open
-    if (mealModal && !mealModal.hidden) {
-      trapFocus(mealModal, e);
-    } else if (countryModal && !countryModal.hidden) {
-      trapFocus(countryModal, e);
+    if (mealPopup && !mealPopup.hidden) {
+      trapTabKey(mealPopup, e);
+    } else if (countryPopup && !countryPopup.hidden) {
+      trapTabKey(countryPopup, e);
     }
   });
 }
 
-/**
- * Read the search input value, update state, and apply filters.
- */
-function handleSearch() {
-  const searchInput = document.getElementById('country-search');
-  if (!searchInput) return;
-  setState({ query: searchInput.value });
-  applyFilters();
+function triggerSearch() {
+  const input = document.getElementById('country-search');
+  if (!input) return;
+  updateState({ searchQuery: input.value });
+  runFilters();
 }
 
-/**
- * Handle a country card click — open detail modal and load meals.
- * @param {object} country
- */
-async function handleCountryClick(country) {
-  setState({ selectedCountry: country });
+// ---- click handlers ----
 
-  // Populate country info in the modal
-  renderCountryDetail(country);
+async function handleCardClick(country) {
+  updateState({ currentCountry: country });
 
-  // Reset meals area
-  const mealsGrid = document.getElementById('meals-grid');
-  if (mealsGrid) mealsGrid.innerHTML = '';
-  setMealsEmpty(false);
+  // fill in the popup with country info
+  fillCountryPopup(country);
 
-  // Open modal and scroll it to the top
-  openCountryModal();
-  const panel = document.querySelector('.modal-panel');
-  if (panel) panel.scrollTop = 0;
+  // reset the food section
+  const foodGrid = document.getElementById('food-grid');
+  if (foodGrid) foodGrid.innerHTML = '';
+  showFoodEmpty(false);
 
-  // Asynchronously load meals
-  showMealsLoading();
+  openCountryPopup();
+
+  // scroll popup to top
+  document.querySelector('.popup-box')?.scrollTo(0, 0);
+
+  // load meals in the background
+  showFoodSpinner();
   try {
-    const area = countryToMealArea(country.name.common);
+    const area = getAreaForCountry(country.name.common);
     if (!area) {
-      hideMealsLoading();
-      setMealsEmpty(true);
+      hideFoodSpinner();
+      showFoodEmpty(true);
       return;
     }
-
-    const meals = await fetchMealsByArea(area);
-    hideMealsLoading();
-
+    const meals = await getMealsByArea(area);
+    hideFoodSpinner();
     if (!meals.length) {
-      setMealsEmpty(true);
+      showFoodEmpty(true);
       return;
     }
-
-    renderMealCards(meals, handleMealClick);
+    showMealCards(meals, handleMealClick);
   } catch (err) {
-    hideMealsLoading();
-    setMealsEmpty(true);
-    console.error('Error loading meals:', err);
+    hideFoodSpinner();
+    showFoodEmpty(true);
+    console.error('Error fetching meals:', err);
   }
 }
 
-/**
- * Handle a meal card click — fetch full details and open recipe modal.
- * @param {string} mealId
- */
 async function handleMealClick(mealId) {
   try {
-    const meal = await fetchMealById(mealId);
+    const meal = await getMealDetails(mealId);
     if (!meal) return;
-
-    renderMealDetail(meal);
-    openMealModal();
-
-    // Scroll meal modal to top
-    const mealPanel = document.querySelector('.meal-modal-panel');
-    if (mealPanel) mealPanel.scrollTop = 0;
+    fillRecipePopup(meal);
+    openMealPopup();
+    document.querySelector('.recipe-box')?.scrollTo(0, 0);
   } catch (err) {
-    console.error('Error loading meal detail:', err);
+    console.error('Error fetching recipe:', err);
   }
 }
 
-/* ─────────────────────────────────────────
-   UTILITIES
-───────────────────────────────────────── */
+// ---- utility ----
 
-/**
- * Debounce: delay function execution until after a pause in calls.
- * @param {Function} fn
- * @param {number} delay - milliseconds
- * @returns {Function}
- */
-function debounce(fn, delay) {
-  let timer;
+// waits until the user stops typing before running the function
+function debounce(fn, wait) {
+  let timeout;
   return function (...args) {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn.apply(this, args), delay);
+    clearTimeout(timeout);
+    timeout = setTimeout(() => fn.apply(this, args), wait);
   };
 }
 
-/* ─────────────────────────────────────────
-   START
-───────────────────────────────────────── */
+// go
 init();

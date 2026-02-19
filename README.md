@@ -1,44 +1,37 @@
-# 🌍 ATLAS — Country & Culture Explorer
+# ATLAS — Country & Culture Explorer
 
-A dark, editorial-themed interactive web app to explore countries, cultures, and traditional cuisines.
+An interactive web app to explore countries, cultures, and traditional foods worldwide.
 
-## 📁 Project Structure
+## Folder Structure
 
 ```
-atlas-final/
-├── index.html              ← Main page (semantic HTML5, meta tags, ARIA)
+atlas-human/
+├── index.html
 ├── css/
-│   └── styles.css          ← All styles: dark theme, animations, responsive
+│   └── styles.css
 ├── js/
-│   ├── main.js             ← App entry point — wires all modules together
-│   ├── state.js            ← Application state management
-│   ├── countriesApi.js     ← REST Countries API + helper formatters
-│   ├── mealsApi.js         ← TheMealDB API + country→area mapper + extractIngredients
-│   ├── countryRenderer.js  ← Country card and modal rendering
-│   ├── mealRenderer.js     ← Meal card and recipe modal rendering
-│   └── uiHelpers.js        ← UI utilities: modals, loading, focus trap, animations
-├── images/                 ← Reserved for local assets
+│   ├── main.js           - entry point, wires everything together
+│   ├── state.js          - holds app-wide state
+│   ├── countriesApi.js   - REST Countries API calls
+│   ├── mealsApi.js       - TheMealDB API calls + extractIngredients
+│   ├── countryRenderer.js - builds country cards and detail popup
+│   ├── mealRenderer.js   - builds meal cards and recipe popup
+│   └── uiHelpers.js      - UI utilities (modals, spinners, etc.)
+├── images/
 ├── .eslintrc.json
 ├── .gitignore
 └── README.md
 ```
 
-## 🔌 APIs
+## APIs Used
 
-| API                                               | Purpose                     |
-| ------------------------------------------------- | --------------------------- |
-| [REST Countries v3.1](https://restcountries.com/) | Country data                |
-| [TheMealDB](https://www.themealdb.com/api.php)    | Traditional meals & recipes |
+- REST Countries v3.1 — https://restcountries.com (no key needed)
+- TheMealDB — https://www.themealdb.com/api.php (no key needed)
 
-No API keys required.
+## Running Locally
 
-## 🚀 Running Locally
+Open in VS Code → right-click index.html → Open with Live Server
 
-Open in VS Code → right-click `index.html` → **Open with Live Server**
+## Deploying
 
-## 🌐 Deploying to Render
-
-1. Push to GitHub
-2. Render → New → Static Site
-3. Publish directory: `.`
-4. Deploy
+Push to GitHub → Render → New Static Site → Publish directory: `.`

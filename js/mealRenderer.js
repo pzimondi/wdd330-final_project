@@ -1,133 +1,92 @@
-/**
- * mealRenderer.js
- * Renders meal cards in the cuisine grid and populates the meal detail modal.
- */
+// mealRenderer.js
+// builds the food cards and recipe popup content
 
 import { extractIngredients } from './mealsApi.js';
-import { placeholderImage, staggerAnimation } from './uiHelpers.js';
+import { makePlaceholder, addStaggerDelay } from './uiHelpers.js';
 
-/**
- * Render meal summary cards into the meals grid.
- * @param {Array} meals - Meal summary objects from TheMealDB.
- * @param {Function} onMealClick - Callback invoked with meal ID when clicked.
- */
-export function renderMealCards(meals, onMealClick) {
-  const grid = document.getElementById('meals-grid');
+// puts meal thumbnails into the food grid inside the country popup
+export function showMealCards(meals, onClickFn) {
+  const grid = document.getElementById('food-grid');
   if (!grid) return;
 
   grid.innerHTML = '';
   if (!meals.length) return;
 
-  const fragment = document.createDocumentFragment();
-  meals.forEach((meal) => {
-    fragment.appendChild(createMealCard(meal, onMealClick));
-  });
-  grid.appendChild(fragment);
+  const frag = document.createDocumentFragment();
+  meals.forEach(meal => frag.appendChild(buildMealCard(meal, onClickFn)));
+  grid.appendChild(frag);
 
-  // Stagger entrance animations
-  staggerAnimation(grid.querySelectorAll('.meal-card'), 65);
+  addStaggerDelay(grid.querySelectorAll('.food-card'), 65);
 }
 
-/**
- * Build a single meal card element.
- * @param {object} meal - { idMeal, strMeal, strMealThumb }
- * @param {Function} onMealClick - Receives the meal ID string.
- * @returns {HTMLElement}
- */
-function createMealCard(meal, onMealClick) {
+function buildMealCard(meal, onClickFn) {
   const card = document.createElement('article');
-  card.classList.add('meal-card');
-  card.setAttribute('tabindex', '0');
+  card.className = 'food-card';
+  card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', `View recipe for ${meal.strMeal}`);
 
-  const thumbSrc = meal.strMealThumb || placeholderImage('🍽', '#1a1e2a');
+  const thumb = meal.strMealThumb || makePlaceholder('🍽', '#1a1e2a');
 
   card.innerHTML = `
-    <div class="meal-thumb-wrap">
-      <img
-        class="meal-thumb"
-        src="${thumbSrc}"
-        alt="Photo of ${meal.strMeal}"
-        loading="lazy"
-        width="200"
-        height="200"
-      />
+    <div class="food-thumb-wrap">
+      <img class="food-thumb" src="${thumb}" alt="Photo of ${meal.strMeal}" loading="lazy" width="200" height="200" />
     </div>
-    <p class="meal-card-name">${meal.strMeal}</p>
+    <p class="food-name">${meal.strMeal}</p>
   `;
 
-  // Image error fallback
-  const img = card.querySelector('.meal-thumb');
-  img.addEventListener('error', () => {
-    img.src = placeholderImage('🍽', '#1a1e2a');
+  const img = card.querySelector('.food-thumb');
+  img.onerror = () => {
+    img.src = makePlaceholder('🍽', '#1a1e2a');
     img.alt = `${meal.strMeal} (image unavailable)`;
-  });
+  };
 
-  // Mouse click
-  card.addEventListener('click', () => onMealClick(meal.idMeal));
-
-  // Keyboard: Enter or Space
-  card.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onMealClick(meal.idMeal);
-    }
+  card.addEventListener('click', () => onClickFn(meal.idMeal));
+  card.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClickFn(meal.idMeal); }
   });
 
   return card;
 }
 
-/**
- * Render full meal details inside the meal detail modal.
- * @param {object} meal - Full meal detail object from fetchMealById.
- */
-export function renderMealDetail(meal) {
-  const body = document.getElementById('meal-modal-body');
-  if (!body) return;
+// fills the recipe popup with full meal details
+export function fillRecipePopup(meal) {
+  const container = document.getElementById('recipe-content');
+  if (!container) return;
 
   const ingredients = extractIngredients(meal);
-  const imgSrc = meal.strMealThumb || placeholderImage('🍽', '#1a1e2a');
-  const fallbackSrc = placeholderImage('🍽');
+  const imgSrc = meal.strMealThumb || makePlaceholder('🍽', '#1a1e2a');
+  const fallback = makePlaceholder('🍽');
 
+  // build the tags row (area + category)
   const tags = [
     meal.strArea     ? `🌍 ${meal.strArea}`     : null,
     meal.strCategory ? `🏷 ${meal.strCategory}` : null,
   ].filter(Boolean);
 
-  body.innerHTML = `
-    <div class="meal-layout">
-      <div class="meal-img-wrap">
-        <img
-          class="meal-modal-img"
-          src="${imgSrc}"
-          alt="Photo of ${meal.strMeal}"
-          width="300"
-          height="300"
-          onerror="this.src='${fallbackSrc}'; this.alt='Meal image unavailable';"
-        />
+  container.innerHTML = `
+    <div class="recipe-layout">
+      <div class="recipe-img-wrap">
+        <img class="recipe-img" src="${imgSrc}" alt="Photo of ${meal.strMeal}"
+          width="300" height="300"
+          onerror="this.src='${fallback}'; this.alt='Image unavailable';" />
       </div>
-      <div class="meal-info-side">
-        <h2 id="meal-modal-title">${meal.strMeal}</h2>
-        <div class="meal-tags">
-          ${tags.map((t) => `<span class="meal-tag">${t}</span>`).join('')}
+      <div class="recipe-details">
+        <h2 id="meal-popup-title">${meal.strMeal}</h2>
+        <div class="recipe-tags">
+          ${tags.map(t => `<span class="recipe-tag">${t}</span>`).join('')}
         </div>
-        <h3 class="meal-section-title">Ingredients</h3>
-        <ul class="ingredients-list">
-          ${ingredients
-            .map(
-              ({ ingredient, measure }) =>
-                `<li>${measure ? `${measure} ` : ''}${ingredient}</li>`
-            )
-            .join('')}
+        <h3 class="recipe-subtitle">Ingredients</h3>
+        <ul class="ingredient-chips">
+          ${ingredients.map(({ ingredient, measure }) =>
+            `<li>${measure ? measure + ' ' : ''}${ingredient}</li>`
+          ).join('')}
         </ul>
       </div>
     </div>
-    <div class="meal-instructions-block">
-      <h3 class="meal-section-title">Instructions</h3>
-      <div class="meal-instructions-text">
-        ${meal.strInstructions ? meal.strInstructions.trim() : 'Instructions not available.'}
-      </div>
+    <div class="instructions-block">
+      <h3 class="recipe-subtitle">Instructions</h3>
+      <div class="instructions-text">${meal.strInstructions ? meal.strInstructions.trim() : 'No instructions available.'}</div>
     </div>
   `;
 }

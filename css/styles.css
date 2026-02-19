@@ -1,45 +1,47 @@
-/* ═══════════════════════════════════════════════════
-   ATLAS — Country & Culture Explorer
-   styles.css — Dark editorial luxury aesthetic
-   ═══════════════════════════════════════════════════ */
+/* 
+  styles.css
+  ATLAS - Country & Culture Explorer
+  Dark editorial theme with gold accents
+*/
 
-/* ── CSS Custom Properties ── */
+/* ---- variables ---- */
 :root {
-    --ink: #07080a;
-    --ink-2: #0d0f14;
-    --ink-3: #141720;
-    --surface: #12151e;
-    --surface-2: #1a1e2a;
-    --surface-3: #222736;
-    --border: rgba(255, 255, 255, 0.07);
-    --border-2: rgba(255, 255, 255, 0.12);
+    /* backgrounds - going dark navy/black */
+    --bg: #07080a;
+    --bg-2: #0d0f14;
+    --card-bg: #12151e;
+    --card-bg-2: #1a1e2a;
+    --card-bg-3: #222736;
 
+    /* borders - very subtle whites */
+    --line: rgba(255, 255, 255, 0.07);
+    --line-2: rgba(255, 255, 255, 0.12);
+
+    /* gold - the main accent color */
     --gold: #c9a84c;
-    --gold-light: #e8c97a;
-    --gold-dim: rgba(201, 168, 76, 0.15);
+    --gold-hi: #e8c97a;
+    --gold-fade: rgba(201, 168, 76, 0.15);
     --gold-glow: rgba(201, 168, 76, 0.25);
 
+    /* text */
     --txt: #e8e6e0;
     --txt-2: #a8a49c;
     --txt-3: #6a6660;
 
-    --ff-display: 'Cormorant Garamond', Georgia, serif;
-    --ff-ui: 'Outfit', system-ui, sans-serif;
+    /* fonts */
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Outfit', system-ui, sans-serif;
 
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
-    --shadow-gold: 0 0 40px rgba(201, 168, 76, 0.15);
+    /* shadows */
+    --sh-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --sh-md: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --sh-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+    --sh-gold: 0 0 40px rgba(201, 168, 76, 0.15);
 
-    --r-sm: 6px;
-    --r-md: 12px;
-    --r-lg: 20px;
-    --r-xl: 28px;
-
-    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --curve: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ── Reset ── */
+/* ---- base reset ---- */
 *,
 *::before,
 *::after {
@@ -53,8 +55,8 @@ html {
 }
 
 body {
-    font-family: var(--ff-ui);
-    background: var(--ink);
+    font-family: var(--sans);
+    background: var(--bg);
     color: var(--txt);
     line-height: 1.6;
     min-height: 100vh;
@@ -73,10 +75,10 @@ a {
 }
 
 a:hover {
-    color: var(--gold-light);
+    color: var(--gold-hi);
 }
 
-/* Screen reader only */
+/* hidden but readable by screen readers */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -89,34 +91,33 @@ a:hover {
     border: 0;
 }
 
-/* ── Noise texture overlay ── */
-.noise-overlay {
+/* grain texture overlay - purely decorative depth effect */
+.grain {
     position: fixed;
     inset: 0;
     z-index: 9999;
     pointer-events: none;
     opacity: 0.025;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 128px 128px;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 128px;
 }
 
-/* ═══════════════════════════════════════════════════
+/* =====================
    HEADER
-═══════════════════════════════════════════════════ */
+===================== */
 .site-header {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     z-index: 500;
-    border-bottom: 1px solid var(--border);
     background: rgba(7, 8, 10, 0.88);
+    border-bottom: 1px solid var(--line);
     backdrop-filter: blur(20px) saturate(1.4);
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
 }
 
-.header-inner {
+.header-wrap {
     max-width: 1400px;
     margin: 0 auto;
     padding: 0 2rem;
@@ -137,13 +138,13 @@ a:hover {
     color: var(--txt);
 }
 
-.logo-emblem {
+.globe-icon {
     color: var(--gold);
     flex-shrink: 0;
-    animation: globe-pulse 4s ease-in-out infinite;
+    animation: globe-breathe 4s ease-in-out infinite;
 }
 
-@keyframes globe-pulse {
+@keyframes globe-breathe {
 
     0%,
     100% {
@@ -151,27 +152,26 @@ a:hover {
     }
 
     50% {
-        opacity: 0.65;
+        opacity: 0.6;
     }
 }
 
-.logo-wordmark {
+.logo-text {
     display: flex;
     flex-direction: column;
     line-height: 1;
     gap: 0.1rem;
 }
 
-.logo-atlas {
-    font-family: var(--ff-display);
+.logo-name {
+    font-family: var(--serif);
     font-weight: 600;
     font-size: 1.35rem;
     letter-spacing: 0.22em;
     color: var(--gold);
 }
 
-.logo-sub {
-    font-family: var(--ff-ui);
+.logo-tagline {
     font-size: 0.62rem;
     font-weight: 300;
     letter-spacing: 0.18em;
@@ -179,14 +179,12 @@ a:hover {
     color: var(--txt-2);
 }
 
-.main-nav {
+.site-header nav {
     display: flex;
     gap: 2rem;
-    align-items: center;
 }
 
 .nav-link {
-    font-family: var(--ff-ui);
     font-size: 0.8rem;
     font-weight: 500;
     letter-spacing: 0.14em;
@@ -205,7 +203,7 @@ a:hover {
     width: 0;
     height: 1px;
     background: var(--gold);
-    transition: width 0.3s var(--ease);
+    transition: width 0.3s var(--curve);
 }
 
 .nav-link:hover {
@@ -222,9 +220,9 @@ a:hover {
     border-radius: 2px;
 }
 
-/* ═══════════════════════════════════════════════════
+/* =====================
    HERO
-═══════════════════════════════════════════════════ */
+===================== */
 .hero {
     position: relative;
     min-height: 100vh;
@@ -236,8 +234,8 @@ a:hover {
     overflow: hidden;
 }
 
-/* Animated background */
-.hero-bg-layer {
+/* background decorative layer */
+.hero-bg {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -249,34 +247,34 @@ a:hover {
     filter: blur(80px);
 }
 
-.orb-1 {
+.orb-gold {
     width: 600px;
     height: 600px;
     background: radial-gradient(circle, rgba(201, 168, 76, 0.12) 0%, transparent 70%);
     top: -10%;
     left: -10%;
-    animation: orb-float-1 18s ease-in-out infinite;
+    animation: drift-1 18s ease-in-out infinite;
 }
 
-.orb-2 {
+.orb-blue {
     width: 500px;
     height: 500px;
     background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
     top: 20%;
     right: -5%;
-    animation: orb-float-2 22s ease-in-out infinite;
+    animation: drift-2 22s ease-in-out infinite;
 }
 
-.orb-3 {
+.orb-gold-sm {
     width: 400px;
     height: 400px;
     background: radial-gradient(circle, rgba(201, 168, 76, 0.06) 0%, transparent 70%);
     bottom: 10%;
     left: 30%;
-    animation: orb-float-3 16s ease-in-out infinite;
+    animation: drift-3 16s ease-in-out infinite;
 }
 
-@keyframes orb-float-1 {
+@keyframes drift-1 {
 
     0%,
     100% {
@@ -292,7 +290,7 @@ a:hover {
     }
 }
 
-@keyframes orb-float-2 {
+@keyframes drift-2 {
 
     0%,
     100% {
@@ -304,7 +302,7 @@ a:hover {
     }
 }
 
-@keyframes orb-float-3 {
+@keyframes drift-3 {
 
     0%,
     100% {
@@ -320,7 +318,8 @@ a:hover {
     }
 }
 
-.hero-grid-lines {
+/* faint grid lines, masked so they fade at edges */
+.grid-overlay {
     position: absolute;
     inset: 0;
     background-image:
@@ -330,8 +329,7 @@ a:hover {
     mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
 }
 
-/* Hero content */
-.hero-content {
+.hero-text {
     position: relative;
     z-index: 2;
     text-align: center;
@@ -339,22 +337,22 @@ a:hover {
     margin: 0 auto;
 }
 
-.hero-eyebrow {
+/* small decorative label with dashes */
+.section-label {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 1rem;
     margin-bottom: 1.5rem;
-    font-family: var(--ff-ui);
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--gold);
-    animation: fade-up 0.8s var(--ease) both;
+    animation: rise 0.8s var(--curve) both;
 }
 
-.eyebrow-dash {
+.label-line {
     display: inline-block;
     width: 36px;
     height: 1px;
@@ -362,84 +360,83 @@ a:hover {
     opacity: 0.6;
 }
 
-.hero h1 {
-    font-family: var(--ff-display);
+.hero-text h1 {
+    font-family: var(--serif);
     font-size: clamp(3.2rem, 7vw, 6rem);
     font-weight: 300;
     line-height: 1.08;
     color: var(--txt);
     margin-bottom: 1.5rem;
-    letter-spacing: -0.01em;
-    animation: fade-up 0.8s 0.1s var(--ease) both;
+    animation: rise 0.8s 0.1s var(--curve) both;
 }
 
-.hero h1 em {
+.hero-text h1 em {
     font-style: italic;
     color: var(--gold);
 }
 
-.hero-subtitle {
+.hero-desc {
     font-size: 1rem;
     font-weight: 300;
     color: var(--txt-2);
     line-height: 1.75;
     margin-bottom: 2.5rem;
-    animation: fade-up 0.8s 0.2s var(--ease) both;
+    animation: rise 0.8s 0.2s var(--curve) both;
 }
 
-/* ── Search ── */
-.search-wrapper {
+/* search */
+.search-area {
     margin-bottom: 1.75rem;
-    animation: fade-up 0.8s 0.3s var(--ease) both;
+    animation: rise 0.8s 0.3s var(--curve) both;
 }
 
-.search-box {
+.search-bar {
     display: flex;
     align-items: center;
     max-width: 520px;
     margin: 0 auto;
-    background: var(--surface-2);
-    border: 1px solid var(--border-2);
+    background: var(--card-bg-2);
+    border: 1px solid var(--line-2);
     border-radius: 50px;
     overflow: hidden;
     transition: border-color 0.25s, box-shadow 0.25s;
 }
 
-.search-box:focus-within {
+.search-bar:focus-within {
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px var(--gold-dim), var(--shadow-md);
+    box-shadow: 0 0 0 3px var(--gold-fade), var(--sh-md);
 }
 
-.search-icon-left {
+.search-mag {
     flex-shrink: 0;
     color: var(--txt-3);
     margin-left: 1.1rem;
 }
 
-.search-input {
+.search-field {
     flex: 1;
     border: none;
     outline: none;
     background: transparent;
-    font-family: var(--ff-ui);
+    font-family: var(--sans);
     font-size: 0.95rem;
     font-weight: 300;
     color: var(--txt);
     padding: 0.9rem 0.75rem;
 }
 
-.search-input::placeholder {
+.search-field::placeholder {
     color: var(--txt-3);
 }
 
-.search-btn {
+.go-btn {
     margin: 4px;
     padding: 0.65rem 1.15rem;
     background: var(--gold);
     border: none;
     border-radius: 50px;
     cursor: pointer;
-    color: var(--ink);
+    color: var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -447,60 +444,60 @@ a:hover {
     transition: background 0.2s, transform 0.15s;
 }
 
-.search-btn:hover {
-    background: var(--gold-light);
+.go-btn:hover {
+    background: var(--gold-hi);
     transform: scale(1.05);
 }
 
-.search-btn:focus-visible {
-    outline: 2px solid var(--gold-light);
+.go-btn:focus-visible {
+    outline: 2px solid var(--gold-hi);
     outline-offset: 2px;
 }
 
-/* ── Region pills ── */
-.region-pills {
+/* region filter pills */
+.region-filter {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     flex-wrap: wrap;
-    animation: fade-up 0.8s 0.4s var(--ease) both;
+    animation: rise 0.8s 0.4s var(--curve) both;
 }
 
-.pill {
-    font-family: var(--ff-ui);
+.filter-btn {
+    font-family: var(--sans);
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     padding: 0.4rem 1.1rem;
-    border: 1px solid var(--border-2);
+    border: 1px solid var(--line-2);
     border-radius: 50px;
     background: transparent;
     color: var(--txt-2);
     cursor: pointer;
-    transition: all 0.2s var(--ease);
+    transition: all 0.2s var(--curve);
 }
 
-.pill:hover {
+.filter-btn:hover {
     border-color: var(--gold);
     color: var(--gold);
 }
 
-.pill.active {
+.filter-btn.active {
     background: var(--gold);
     border-color: var(--gold);
-    color: var(--ink);
+    color: var(--bg);
     font-weight: 600;
 }
 
-.pill:focus-visible {
+.filter-btn:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
 
-/* ── Stats bar ── */
-.hero-stats-bar {
+/* hero numbers bar */
+.hero-numbers {
     position: relative;
     z-index: 2;
     width: 100%;
@@ -508,14 +505,12 @@ a:hover {
     margin: 3rem auto 0;
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-top: 1px solid var(--border);
-    padding-top: 2rem;
-    padding-bottom: 2.5rem;
-    animation: fade-up 0.8s 0.5s var(--ease) both;
+    border-top: 1px solid var(--line);
+    padding: 2rem 0 2.5rem;
+    animation: rise 0.8s 0.5s var(--curve) both;
 }
 
-.stat-item {
+.num-item {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -524,15 +519,15 @@ a:hover {
     text-align: center;
 }
 
-.stat-number {
-    font-family: var(--ff-display);
+.big-num {
+    font-family: var(--serif);
     font-size: 2.2rem;
     font-weight: 600;
     color: var(--gold);
     line-height: 1;
 }
 
-.stat-label {
+.num-label {
     font-size: 0.65rem;
     font-weight: 500;
     letter-spacing: 0.15em;
@@ -540,15 +535,15 @@ a:hover {
     color: var(--txt-3);
 }
 
-.stat-sep {
+.num-divider {
     width: 1px;
     height: 40px;
-    background: var(--border-2);
+    background: var(--line-2);
     flex-shrink: 0;
 }
 
-/* ── Keyframe animations ── */
-@keyframes fade-up {
+/* animations used throughout */
+@keyframes rise {
     from {
         opacity: 0;
         transform: translateY(24px);
@@ -570,7 +565,7 @@ a:hover {
     }
 }
 
-@keyframes slide-in-modal {
+@keyframes pop-up {
     from {
         opacity: 0;
         transform: translateY(32px) scale(0.97);
@@ -582,7 +577,7 @@ a:hover {
     }
 }
 
-@keyframes card-enter {
+@keyframes card-in {
     from {
         opacity: 0;
         transform: translateY(20px);
@@ -594,31 +589,30 @@ a:hover {
     }
 }
 
-/* ═══════════════════════════════════════════════════
-   MAIN / EXPLORE
-═══════════════════════════════════════════════════ */
+/* =====================
+   MAIN EXPLORE AREA
+===================== */
 #explore {
     max-width: 1400px;
     margin: 0 auto;
     padding: 3rem 2rem 5rem;
 }
 
-.explore-bar {
+.top-bar {
     min-height: 2.5rem;
     display: flex;
     align-items: center;
     margin-bottom: 2rem;
 }
 
-.status-message {
+.status-txt {
     font-size: 0.82rem;
-    font-weight: 400;
-    letter-spacing: 0.04em;
     color: var(--txt-3);
+    letter-spacing: 0.04em;
 }
 
-/* Loading dots */
-.loading-wrap {
+/* spinner */
+.spinner-wrap {
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -626,28 +620,28 @@ a:hover {
     font-size: 0.85rem;
 }
 
-.loader-dots {
+.dots {
     display: flex;
     gap: 4px;
 }
 
-.loader-dots span {
+.dots span {
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: var(--gold);
-    animation: dot-bounce 1.2s ease-in-out infinite;
+    animation: bounce 1.2s ease-in-out infinite;
 }
 
-.loader-dots span:nth-child(2) {
+.dots span:nth-child(2) {
     animation-delay: 0.2s;
 }
 
-.loader-dots span:nth-child(3) {
+.dots span:nth-child(3) {
     animation-delay: 0.4s;
 }
 
-@keyframes dot-bounce {
+@keyframes bounce {
 
     0%,
     80%,
@@ -662,31 +656,31 @@ a:hover {
     }
 }
 
-/* ═══════════════════════════════════════════════════
-   COUNTRY CARDS GRID
-═══════════════════════════════════════════════════ */
-.countries-grid {
+/* =====================
+   COUNTRY CARD GRID
+===================== */
+.card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 1.25rem;
 }
 
-/* ── Country Card ── */
+/* individual country card */
 .country-card {
     position: relative;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 20px;
     overflow: hidden;
     cursor: pointer;
-    animation: card-enter 0.5s var(--ease) both;
-    transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+    animation: card-in 0.5s var(--curve) both;
+    transition: transform 0.3s var(--curve), border-color 0.3s, box-shadow 0.3s;
 }
 
 .country-card:hover {
     transform: translateY(-6px);
     border-color: var(--gold);
-    box-shadow: var(--shadow-gold), var(--shadow-md);
+    box-shadow: var(--sh-gold), var(--sh-md);
 }
 
 .country-card:focus-visible {
@@ -694,40 +688,40 @@ a:hover {
     outline-offset: 3px;
 }
 
-/* Flag image */
-.card-flag-wrap {
+.flag-wrap {
     position: relative;
     width: 100%;
     height: 145px;
     overflow: hidden;
-    background: var(--surface-2);
+    background: var(--card-bg-2);
 }
 
-.card-flag {
+.flag-img-card {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.5s var(--ease), filter 0.3s;
     filter: brightness(0.9);
+    transition: transform 0.5s var(--curve), filter 0.3s;
 }
 
-.country-card:hover .card-flag {
+.country-card:hover .flag-img-card {
     transform: scale(1.07);
     filter: brightness(1);
 }
 
-.card-flag-fade {
+/* fade at bottom of flag so card body blends in */
+.flag-bottom-fade {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
     height: 55%;
-    background: linear-gradient(to bottom, transparent, var(--surface));
+    background: linear-gradient(to bottom, transparent, var(--card-bg));
     pointer-events: none;
 }
 
-/* Hover arrow badge */
-.card-arrow {
+/* little arrow that appears on hover */
+.hover-arrow {
     position: absolute;
     top: 0.75rem;
     right: 0.75rem;
@@ -738,24 +732,23 @@ a:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--ink);
+    color: var(--bg);
     opacity: 0;
     transform: scale(0.7);
-    transition: opacity 0.25s, transform 0.25s var(--ease);
+    transition: opacity 0.25s, transform 0.25s var(--curve);
 }
 
-.country-card:hover .card-arrow {
+.country-card:hover .hover-arrow {
     opacity: 1;
     transform: scale(1);
 }
 
-/* Card body */
-.card-body {
+.card-info {
     padding: 0.85rem 1.1rem 1.1rem;
 }
 
-.card-name {
-    font-family: var(--ff-display);
+.card-country-name {
+    font-family: var(--serif);
     font-size: 1.15rem;
     font-weight: 600;
     color: var(--txt);
@@ -763,14 +756,14 @@ a:hover {
     margin-bottom: 0.5rem;
 }
 
-.card-meta {
+.card-details {
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
     margin-bottom: 0.75rem;
 }
 
-.card-meta-row {
+.card-detail-row {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -779,12 +772,7 @@ a:hover {
     font-weight: 300;
 }
 
-.card-meta-icon {
-    font-size: 0.85rem;
-    flex-shrink: 0;
-}
-
-.card-region-tag {
+.region-badge {
     display: inline-block;
     padding: 0.18rem 0.65rem;
     font-size: 0.65rem;
@@ -794,81 +782,82 @@ a:hover {
     border: 1px solid var(--gold);
     border-radius: 50px;
     color: var(--gold);
-    background: var(--gold-dim);
+    background: var(--gold-fade);
 }
 
-/* Empty state */
-.empty-state {
+/* empty / no results state */
+.nothing-found {
     grid-column: 1 / -1;
     text-align: center;
     padding: 5rem 2rem;
     color: var(--txt-3);
 }
 
-.empty-glyph {
+.nothing-found span {
     font-size: 3rem;
     display: block;
     margin-bottom: 1rem;
     opacity: 0.35;
 }
 
-/* ═══════════════════════════════════════════════════
-   MODALS
-═══════════════════════════════════════════════════ */
-.modal {
+/* =====================
+   POPUPS (modals)
+===================== */
+.popup {
     position: fixed;
     inset: 0;
     z-index: 800;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding: 0;
 }
 
-.modal[hidden] {
+.popup[hidden] {
     display: none;
 }
 
-.modal-backdrop {
+/* dark backdrop */
+.popup-bg {
     position: absolute;
     inset: 0;
     background: rgba(3, 4, 7, 0.78);
     backdrop-filter: blur(6px);
-    animation: fade-in 0.25s var(--ease);
+    animation: fade-in 0.25s var(--curve);
     cursor: pointer;
 }
 
-/* Slide-up panel */
-.modal-panel {
+/* the panel that slides up */
+.popup-box {
     position: relative;
     z-index: 1;
-    background: var(--surface);
-    border-radius: var(--r-xl) var(--r-xl) 0 0;
-    border: 1px solid var(--border-2);
+    background: var(--card-bg);
+    border-radius: 28px 28px 0 0;
+    border: 1px solid var(--line-2);
     border-bottom: none;
     width: 100%;
     max-width: 880px;
     max-height: 90vh;
     overflow-y: auto;
-    animation: slide-in-modal 0.38s var(--ease) both;
-    box-shadow: var(--shadow-lg);
+    animation: pop-up 0.38s var(--curve) both;
+    box-shadow: var(--sh-lg);
 }
 
-.modal-panel::-webkit-scrollbar {
+/* scrollbar styling */
+.popup-box::-webkit-scrollbar {
     width: 4px;
 }
 
-.modal-panel::-webkit-scrollbar-track {
+.popup-box::-webkit-scrollbar-track {
     background: transparent;
 }
 
-.modal-panel::-webkit-scrollbar-thumb {
-    background: var(--border-2);
+.popup-box::-webkit-scrollbar-thumb {
+    background: var(--line-2);
     border-radius: 4px;
 }
 
-/* Close button */
-.close-btn {
+/* close X button */
+.x-btn {
     position: absolute;
     top: 1rem;
     right: 1rem;
@@ -876,8 +865,8 @@ a:hover {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    border: 1px solid var(--border-2);
-    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    background: var(--card-bg-2);
     color: var(--txt-2);
     display: flex;
     align-items: center;
@@ -886,49 +875,49 @@ a:hover {
     transition: background 0.2s, color 0.2s, transform 0.25s;
 }
 
-.close-btn:hover {
+.x-btn:hover {
     background: var(--gold);
-    color: var(--ink);
+    color: var(--bg);
     transform: rotate(90deg);
 }
 
-.close-btn:focus-visible {
+.x-btn:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
 
-/* ── Cinematic flag header ── */
-.modal-hero-flag {
+/* flag cover at top of country popup */
+.flag-cover {
     position: relative;
     width: 100%;
     height: 260px;
     overflow: hidden;
 }
 
-.modal-flag-img {
+.flag-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     filter: brightness(0.58);
 }
 
-.modal-flag-overlay {
+.flag-shadow {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(to bottom, transparent 25%, var(--surface) 100%),
+        linear-gradient(to bottom, transparent 25%, var(--card-bg) 100%),
         linear-gradient(to right, rgba(0, 0, 0, 0.35), transparent 55%);
 }
 
-.modal-title-block {
+.flag-title {
     position: absolute;
     bottom: 1.5rem;
     left: 2rem;
     right: 5rem;
 }
 
-.modal-title-block h2 {
-    font-family: var(--ff-display);
+.flag-title h2 {
+    font-family: var(--serif);
     font-size: clamp(1.8rem, 4vw, 2.8rem);
     font-weight: 600;
     color: #fff;
@@ -937,39 +926,39 @@ a:hover {
     margin-bottom: 0.25rem;
 }
 
-.modal-official {
+.official-name {
     font-size: 0.8rem;
     font-weight: 300;
     color: rgba(255, 255, 255, 0.6);
     font-style: italic;
 }
 
-/* ── Modal body ── */
-.modal-body {
+/* popup body */
+.popup-content {
     padding: 1.75rem 2rem 2.5rem;
 }
 
-/* Details cards grid */
-.modal-details-grid {
+/* info cards grid */
+.info-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     gap: 0.85rem;
     margin-bottom: 2.5rem;
 }
 
-.detail-card {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
+.info-card {
+    background: var(--card-bg-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
     padding: 0.85rem 1rem;
     transition: border-color 0.2s;
 }
 
-.detail-card:hover {
+.info-card:hover {
     border-color: var(--gold);
 }
 
-.detail-card-label {
+.info-label {
     font-size: 0.64rem;
     font-weight: 600;
     letter-spacing: 0.14em;
@@ -978,29 +967,28 @@ a:hover {
     margin-bottom: 0.3rem;
 }
 
-.detail-card-value {
+.info-value {
     font-size: 0.9rem;
-    font-weight: 400;
     color: var(--txt);
     line-height: 1.4;
 }
 
-/* ── Cuisine section ── */
-.cuisine-header {
+/* food / cuisine section */
+.food-header {
     display: flex;
     align-items: center;
     gap: 1rem;
     margin-bottom: 1.5rem;
 }
 
-.cuisine-rule {
+.food-line {
     flex: 1;
     height: 1px;
-    background: var(--border-2);
+    background: var(--line-2);
 }
 
-.cuisine-title {
-    font-family: var(--ff-display);
+.food-title {
+    font-family: var(--serif);
     font-size: 1.25rem;
     font-weight: 600;
     color: var(--txt);
@@ -1010,7 +998,7 @@ a:hover {
     gap: 0.5rem;
 }
 
-.meals-loading {
+.food-spinner {
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -1019,16 +1007,16 @@ a:hover {
     font-size: 0.85rem;
 }
 
-.dot-pulse {
+.pulse-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--gold);
-    animation: dot-pulse-anim 1.2s ease-in-out infinite;
+    animation: pulse 1.2s ease-in-out infinite;
     flex-shrink: 0;
 }
 
-@keyframes dot-pulse-anim {
+@keyframes pulse {
 
     0%,
     100% {
@@ -1042,107 +1030,105 @@ a:hover {
     }
 }
 
-.meals-empty {
+.food-empty {
     color: var(--txt-3);
     font-style: italic;
     font-size: 0.88rem;
     padding: 0.5rem 0;
 }
 
-/* Meals grid */
-.meals-grid {
+/* food cards grid */
+.food-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
     gap: 1rem;
 }
 
-/* Meal card */
-.meal-card {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
+.food-card {
+    background: var(--card-bg-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
-    animation: card-enter 0.4s var(--ease) both;
-    transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s;
+    animation: card-in 0.4s var(--curve) both;
+    transition: transform 0.25s var(--curve), border-color 0.25s, box-shadow 0.25s;
 }
 
-.meal-card:hover {
+.food-card:hover {
     transform: translateY(-4px) scale(1.02);
     border-color: var(--gold);
-    box-shadow: var(--shadow-gold);
+    box-shadow: var(--sh-gold);
 }
 
-.meal-card:focus-visible {
+.food-card:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
 
-.meal-thumb-wrap {
+.food-thumb-wrap {
     aspect-ratio: 1;
     overflow: hidden;
-    background: var(--surface-3);
+    background: var(--card-bg-3);
 }
 
-.meal-thumb {
+.food-thumb {
     width: 100%;
     height: 100%;
     object-fit: cover;
     filter: brightness(0.88);
-    transition: transform 0.4s var(--ease), filter 0.3s;
+    transition: transform 0.4s var(--curve), filter 0.3s;
 }
 
-.meal-card:hover .meal-thumb {
+.food-card:hover .food-thumb {
     transform: scale(1.1);
     filter: brightness(1);
 }
 
-.meal-card-name {
+.food-name {
     padding: 0.55rem 0.7rem 0.65rem;
     font-size: 0.78rem;
-    font-weight: 400;
     color: var(--txt-2);
     line-height: 1.35;
 }
 
-/* ═══════════════════════════════════════════════════
-   MEAL MODAL
-═══════════════════════════════════════════════════ */
-.meal-modal-panel {
+/* =====================
+   RECIPE POPUP
+===================== */
+.recipe-box {
     max-width: 700px;
-    border-radius: var(--r-xl);
+    border-radius: 28px;
     max-height: 88vh;
-    border-bottom: 1px solid var(--border-2);
+    border-bottom: 1px solid var(--line-2);
     align-self: center;
     margin: auto;
 }
 
-.meal-body {
+.recipe-content {
     padding: 2rem;
 }
 
-.meal-layout {
+.recipe-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
     margin-bottom: 1.75rem;
 }
 
-.meal-img-wrap {
-    border-radius: var(--r-md);
+.recipe-img-wrap {
+    border-radius: 12px;
     overflow: hidden;
     aspect-ratio: 1;
-    background: var(--surface-3);
+    background: var(--card-bg-3);
 }
 
-.meal-modal-img {
+.recipe-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.meal-info-side h2 {
-    font-family: var(--ff-display);
+.recipe-details h2 {
+    font-family: var(--serif);
     font-size: 1.6rem;
     font-weight: 600;
     color: var(--txt);
@@ -1150,26 +1136,26 @@ a:hover {
     margin-bottom: 0.75rem;
 }
 
-.meal-tags {
+.recipe-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
     margin-bottom: 1rem;
 }
 
-.meal-tag {
+.recipe-tag {
     font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     padding: 0.2rem 0.65rem;
-    border: 1px solid var(--border-2);
+    border: 1px solid var(--line-2);
     border-radius: 50px;
     color: var(--txt-2);
 }
 
-.meal-section-title {
-    font-family: var(--ff-display);
+.recipe-subtitle {
+    font-family: var(--serif);
     font-size: 1rem;
     font-weight: 600;
     color: var(--gold);
@@ -1177,29 +1163,28 @@ a:hover {
     margin-bottom: 0.6rem;
 }
 
-.ingredients-list {
+.ingredient-chips {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
 }
 
-.ingredients-list li {
-    background: var(--gold-dim);
+.ingredient-chips li {
+    background: var(--gold-fade);
     border: 1px solid rgba(201, 168, 76, 0.2);
-    color: var(--gold-light);
+    color: var(--gold-hi);
     border-radius: 50px;
     padding: 0.2rem 0.7rem;
     font-size: 0.75rem;
-    font-weight: 400;
 }
 
-.meal-instructions-block {
-    border-top: 1px solid var(--border);
+.instructions-block {
+    border-top: 1px solid var(--line);
     padding-top: 1.5rem;
 }
 
-.meal-instructions-text {
+.instructions-text {
     font-size: 0.88rem;
     line-height: 1.8;
     color: var(--txt-2);
@@ -1210,25 +1195,25 @@ a:hover {
     font-weight: 300;
 }
 
-.meal-instructions-text::-webkit-scrollbar {
+.instructions-text::-webkit-scrollbar {
     width: 3px;
 }
 
-.meal-instructions-text::-webkit-scrollbar-thumb {
-    background: var(--border-2);
+.instructions-text::-webkit-scrollbar-thumb {
+    background: var(--line-2);
     border-radius: 3px;
 }
 
-/* ═══════════════════════════════════════════════════
+/* =====================
    ABOUT SECTION
-═══════════════════════════════════════════════════ */
-.about-section {
-    background: var(--ink-2);
-    border-top: 1px solid var(--border);
+===================== */
+.about {
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
     padding: 6rem 2rem;
 }
 
-.about-inner {
+.about-wrap {
     max-width: 1200px;
     margin: 0 auto;
     display: grid;
@@ -1237,20 +1222,13 @@ a:hover {
     align-items: start;
 }
 
-.about-eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 1rem;
+/* reuse .section-label from hero */
+.about .section-label {
+    justify-content: flex-start;
 }
 
 .about-left h2 {
-    font-family: var(--ff-display);
+    font-family: var(--serif);
     font-size: clamp(2.2rem, 4vw, 3.2rem);
     font-weight: 300;
     color: var(--txt);
@@ -1263,7 +1241,7 @@ a:hover {
     color: var(--gold);
 }
 
-.about-desc {
+.about-body {
     font-size: 0.95rem;
     font-weight: 300;
     color: var(--txt-2);
@@ -1271,13 +1249,13 @@ a:hover {
     margin-bottom: 2rem;
 }
 
-.api-tags {
+.api-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
 }
 
-.api-tag {
+.api-pill {
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.1em;
@@ -1289,62 +1267,62 @@ a:hover {
     transition: background 0.2s, color 0.2s;
 }
 
-.api-tag:hover {
+.api-pill:hover {
     background: var(--gold);
-    color: var(--ink);
+    color: var(--bg);
 }
 
-/* Feature cards */
-.about-cards-grid {
+/* feature cards grid */
+.feature-cards {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
 }
 
-.about-feat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+.feat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 20px;
     padding: 1.5rem;
     transition: border-color 0.25s, transform 0.25s;
 }
 
-.about-feat-card:hover {
+.feat-card:hover {
     border-color: var(--gold);
     transform: translateY(-3px);
 }
 
-.feat-icon {
+.feat-card span {
     font-size: 1.5rem;
     display: block;
     margin-bottom: 0.75rem;
 }
 
-.about-feat-card h3 {
-    font-family: var(--ff-display);
+.feat-card h3 {
+    font-family: var(--serif);
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--txt);
     margin-bottom: 0.4rem;
 }
 
-.about-feat-card p {
+.feat-card p {
     font-size: 0.82rem;
     font-weight: 300;
     color: var(--txt-2);
     line-height: 1.6;
 }
 
-/* ═══════════════════════════════════════════════════
+/* =====================
    FOOTER
-═══════════════════════════════════════════════════ */
+===================== */
 .site-footer {
-    background: var(--ink);
-    border-top: 1px solid var(--border);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
     padding: 2rem;
 }
 
-.footer-inner {
+.footer-wrap {
     max-width: 1200px;
     margin: 0 auto;
     display: flex;
@@ -1354,53 +1332,52 @@ a:hover {
     gap: 1rem;
 }
 
-.footer-logo {
-    font-family: var(--ff-display);
+.footer-brand {
+    font-family: var(--serif);
     font-size: 1.1rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     color: var(--gold);
 }
 
-.footer-copy {
+.footer-note {
     font-size: 0.78rem;
     color: var(--txt-3);
     font-weight: 300;
 }
 
-.footer-links {
+.footer-api-links {
     display: flex;
     gap: 0.75rem;
-    font-size: 0.78rem;
     align-items: center;
+    font-size: 0.78rem;
     color: var(--txt-3);
 }
 
-.footer-links a {
+.footer-api-links a {
     color: var(--txt-3);
-    transition: color 0.2s;
 }
 
-.footer-links a:hover {
+.footer-api-links a:hover {
     color: var(--gold);
 }
 
-/* ═══════════════════════════════════════════════════
+/* =====================
    RESPONSIVE
-═══════════════════════════════════════════════════ */
+===================== */
 @media (max-width: 900px) {
-    .about-inner {
+    .about-wrap {
         grid-template-columns: 1fr;
         gap: 3rem;
     }
 }
 
 @media (max-width: 700px) {
-    .header-inner {
+    .header-wrap {
         padding: 0 1.25rem;
     }
 
-    .logo-sub {
+    .logo-tagline {
         display: none;
     }
 
@@ -1408,44 +1385,44 @@ a:hover {
         padding-top: 80px;
     }
 
-    .hero h1 {
+    .hero-text h1 {
         font-size: 2.8rem;
     }
 
-    .countries-grid {
+    .card-grid {
         grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
         gap: 0.9rem;
     }
 
-    .modal-panel {
-        border-radius: var(--r-lg) var(--r-lg) 0 0;
+    .popup-box {
+        border-radius: 20px 20px 0 0;
     }
 
-    .modal-hero-flag {
+    .flag-cover {
         height: 200px;
     }
 
-    .modal-body {
+    .popup-content {
         padding: 1.25rem 1.25rem 2rem;
     }
 
-    .modal-details-grid {
+    .info-grid {
         grid-template-columns: 1fr 1fr;
     }
 
-    .meal-layout {
+    .recipe-layout {
         grid-template-columns: 1fr;
     }
 
-    .about-cards-grid {
+    .feature-cards {
         grid-template-columns: 1fr;
     }
 
-    .stat-number {
+    .big-num {
         font-size: 1.7rem;
     }
 
-    .footer-inner {
+    .footer-wrap {
         flex-direction: column;
         align-items: center;
         text-align: center;
@@ -1457,34 +1434,34 @@ a:hover {
 }
 
 @media (max-width: 480px) {
-    .hero h1 {
+    .hero-text h1 {
         font-size: 2.2rem;
     }
 
-    .countries-grid {
+    .card-grid {
         grid-template-columns: 1fr 1fr;
         gap: 0.75rem;
     }
 
-    .meals-grid {
+    .food-grid {
         grid-template-columns: 1fr 1fr;
     }
 
-    .modal-details-grid {
+    .info-grid {
         grid-template-columns: 1fr;
     }
 }
 
-/* Center modal on larger screens */
+/* center the popup on bigger screens */
 @media (min-width: 700px) {
-    .modal {
+    .popup {
         align-items: center;
         padding: 1.5rem;
     }
 
-    .modal-panel {
-        border-radius: var(--r-xl);
-        border-bottom: 1px solid var(--border-2);
+    .popup-box {
+        border-radius: 28px;
+        border-bottom: 1px solid var(--line-2);
         max-height: 88vh;
     }
 }

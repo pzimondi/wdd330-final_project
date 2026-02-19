@@ -1,50 +1,30 @@
-/**
- * mealsApi.js
- * Handles all API calls to TheMealDB API (free tier — no key required).
- * Docs: https://www.themealdb.com/api.php
- */
+// mealsApi.js
+// handles everything related to TheMealDB API
+// free tier, no key needed - https://www.themealdb.com/api.php
 
-const BASE_URL = 'https://www.themealdb.com/api/json/v1/1';
+const MEAL_API = 'https://www.themealdb.com/api/json/v1/1';
 
-/**
- * Fetch a list of meals filtered by area (country cuisine).
- * @param {string} area - e.g. 'Japanese', 'Italian', 'Mexican'
- * @returns {Promise<Array>} Array of meal summary objects, or empty array.
- */
-export async function fetchMealsByArea(area) {
-  const response = await fetch(
-    `${BASE_URL}/filter.php?a=${encodeURIComponent(area)}`
-  );
-  if (!response.ok) {
-    throw new Error(`Failed to fetch meals: ${response.status}`);
-  }
-  const data = await response.json();
-  // API returns { meals: [...] } or { meals: null } when nothing found
-  return data.meals || [];
+// get a list of meals for a given cuisine area (e.g. "Japanese")
+export async function getMealsByArea(area) {
+  const res = await fetch(`${MEAL_API}/filter.php?a=${encodeURIComponent(area)}`);
+  if (!res.ok) throw new Error(`Meals API error: ${res.status}`);
+  const data = await res.json();
+  // API sends { meals: null } when nothing is found
+  return data.meals ?? [];
 }
 
-/**
- * Fetch full meal details by meal ID.
- * @param {string|number} id - Meal ID from TheMealDB.
- * @returns {Promise<object|null>} Full meal detail object, or null.
- */
-export async function fetchMealById(id) {
-  const response = await fetch(`${BASE_URL}/lookup.php?i=${id}`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch meal detail: ${response.status}`);
-  }
-  const data = await response.json();
+// look up a specific meal by its ID to get full details
+export async function getMealDetails(mealId) {
+  const res = await fetch(`${MEAL_API}/lookup.php?i=${mealId}`);
+  if (!res.ok) throw new Error(`Meal lookup failed: ${res.status}`);
+  const data = await res.json();
   return data.meals ? data.meals[0] : null;
 }
 
-/**
- * Map a country's common name to the TheMealDB area string.
- * TheMealDB uses specific area names; this bridges the gap.
- * @param {string} countryName - e.g. 'United States'
- * @returns {string} TheMealDB area name, or empty string if unsupported.
- */
-export function countryToMealArea(countryName) {
-  const mapping = {
+// TheMealDB uses "area" names that don't always match country names
+// so this maps common country names to what the API expects
+export function getAreaForCountry(countryName) {
+  const areaMap = {
     'United States': 'American',
     'American Samoa': 'American',
     Canada: 'Canadian',
@@ -78,26 +58,22 @@ export function countryToMealArea(countryName) {
     Ukraine: 'Ukrainian',
     Vietnam: 'Vietnamese',
   };
-  return mapping[countryName] || '';
+  return areaMap[countryName] || '';
 }
 
-/**
- * Extract an array of ingredients with their measures from a full meal object.
- * TheMealDB stores ingredients as strIngredient1 … strIngredient20.
- * @param {object} meal - Full meal detail object from fetchMealById.
- * @returns {Array<{ingredient: string, measure: string}>}
- */
+// TheMealDB stores ingredients as strIngredient1, strIngredient2 ... strIngredient20
+// this pulls them all out into a clean array
 export function extractIngredients(meal) {
-  const ingredients = [];
+  const result = [];
   for (let i = 1; i <= 20; i++) {
-    const ingredient = meal[`strIngredient${i}`];
-    const measure = meal[`strMeasure${i}`];
-    if (ingredient && ingredient.trim()) {
-      ingredients.push({
-        ingredient: ingredient.trim(),
-        measure: measure ? measure.trim() : '',
+    const name = meal[`strIngredient${i}`];
+    const amount = meal[`strMeasure${i}`];
+    if (name && name.trim() !== '') {
+      result.push({
+        ingredient: name.trim(),
+        measure: amount ? amount.trim() : '',
       });
     }
   }
-  return ingredients;
+  return result;
 }

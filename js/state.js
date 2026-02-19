@@ -1,37 +1,21 @@
-/**
- * state.js
- * Manages the current application state.
- */
+// state.js
+// keeping track of app data in one place so I don't have to
+// pass things around through every function
 
-const state = {
-  /** @type {string} Current search query */
-  query: '',
-
-  /** @type {string} Currently selected region filter */
-  region: '',
-
-  /** @type {Array} All countries fetched from the API */
-  allCountries: [],
-
-  /** @type {Array} Countries currently displayed */
-  displayedCountries: [],
-
-  /** @type {object|null} Currently selected country */
-  selectedCountry: null,
+let appState = {
+  searchQuery: '',
+  activeRegion: '',
+  allCountries: [],     // full list loaded on startup
+  visibleCountries: [], // what's actually shown (filtered/searched)
+  currentCountry: null, // whichever country card was clicked
 };
 
-/**
- * Update one or more state properties.
- * @param {Partial<typeof state>} updates
- */
-export function setState(updates) {
-  Object.assign(state, updates);
+// update whatever fields you pass in
+export function updateState(changes) {
+  Object.assign(appState, changes);
 }
 
-/**
- * Read the current state (do not mutate directly).
- * @returns {typeof state}
- */
-export function getState() {
-  return state;
+// read the state - don't modify it directly from outside
+export function readState() {
+  return appState;
 }
